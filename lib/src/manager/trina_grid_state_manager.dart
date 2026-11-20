@@ -332,6 +332,15 @@ class TrinaGridStateChangeNotifier extends TrinaChangeNotifier
     notifyListeners(notify, commitChanges.hashCode);
   }
 
+  /// Commit changes only for the cells of [row]
+  void commitRowChanges(TrinaRow row, {bool notify = true}) {
+    for (final cell in row.cells.values) {
+      cell.commitChanges();
+    }
+
+    notifyListeners(notify, commitRowChanges.hashCode);
+  }
+
   /// Revert changes for all cells or a specific cell
   void revertChanges({TrinaCell? cell, bool notify = true}) {
     if (cell != null) {

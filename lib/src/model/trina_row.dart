@@ -71,6 +71,10 @@ class TrinaRow<T> {
 
   bool _isLoading = false;
 
+  TrinaRowSyncState _syncState = TrinaRowSyncState.none;
+
+  TrinaRowSyncOperation? _syncOperation;
+
   Key get key => _key;
 
   /// Get the current row version for cache invalidation.
@@ -175,6 +179,17 @@ class TrinaRow<T> {
 
   bool get isLoading => _isLoading;
 
+  /// Estat de sincronització de la fila amb el servidor (cua de guardat).
+  TrinaRowSyncState get syncState => _syncState;
+
+  /// Operació pendent o en curs de la fila a la cua de guardat.
+  TrinaRowSyncOperation? get syncOperation => _syncOperation;
+
+  /// La fila és a la cua de guardat (pendent o enviant-se): no es pot editar.
+  bool get isSyncLocked =>
+      _syncState == TrinaRowSyncState.pending ||
+      _syncState == TrinaRowSyncState.sending;
+
   void setParent(TrinaRow? row) {
     _parent = row;
   }
@@ -201,6 +216,17 @@ class TrinaRow<T> {
 
   void setLoading(bool isLoading) {
     _isLoading = isLoading;
+  }
+
+  /// Canvia l'estat de sincronització de la fila. Amb [TrinaRowSyncState.none]
+  /// s'esborra també l'operació.
+  void setSyncState(TrinaRowSyncState state, {TrinaRowSyncOperation? operation}) {
+    _syncState = state;
+    if (state == TrinaRowSyncState.none) {
+      _syncOperation = null;
+    } else if (operation != null) {
+      _syncOperation = operation;
+    }
   }
 
   /// Create TrinaRow in json type.
@@ -375,6 +401,24 @@ enum TrinaRowState {
 
   bool get isUpdated => this == TrinaRowState.updated;
 }
+
+/// Estat de la fila respecte a la cua de guardat.
+enum TrinaRowSyncState {
+  /// Sincronitzada (o sense canvis encuats).
+  none,
+
+  /// A la cua, esperant torn. No es pot editar.
+  pending,
+
+  /// S'està enviant al servidor. No es pot editar.
+  sending,
+
+  /// L'enviament ha fallat. Es pot editar per corregir-la.
+  error,
+}
+
+/// Operació de la fila a la cua de guardat.
+enum TrinaRowSyncOperation { insert, update, delete }
 
 class TrinaRowErrorState {
   final bool error;

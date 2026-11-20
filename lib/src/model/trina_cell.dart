@@ -138,6 +138,11 @@ class TrinaCell {
   /// the cell widgets, which are handed their row and column directly and must
   /// not depend on the cell back references being set.
   bool resolveReadOnly({required TrinaRow row, required TrinaColumn column}) {
+    // Una fila a la cua de guardat no es pot modificar fins que no acaba
+    if (row.isSyncLocked) {
+      return true;
+    }
+
     if (hasCheckReadOnly) {
       return checkReadOnly!(row, this);
     }

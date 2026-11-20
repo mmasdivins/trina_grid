@@ -112,7 +112,36 @@ class TrinaColumnIndexBodyState extends TrinaStateWithChange<TrinaColumnIndexBod
 
         var row = stateManager.refRows[i];
 
-        if (row.isLoading) {
+        if (row.syncState == TrinaRowSyncState.pending) {
+          return Tooltip(
+            message: row.syncOperation == TrinaRowSyncOperation.delete
+                ? "Pendent d'esborrar"
+                : "Pendent de guardar",
+            child: Icon(
+              row.syncOperation == TrinaRowSyncOperation.delete
+                  ? Icons.delete_outline
+                  : Icons.schedule,
+              size: 16,
+              color: Colors.grey,
+            ),
+          );
+        }
+        else if (row.syncState == TrinaRowSyncState.sending) {
+          return const Center(
+            child: SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        }
+        else if (row.syncState == TrinaRowSyncState.error) {
+          return Tooltip(
+            message: row.errorState.msgError,
+            child: const Icon(Icons.error_outline, color: Colors.red,),
+          );
+        }
+        else if (row.isLoading) {
           return const Center(
             child: Padding(
                 padding: EdgeInsets.all(4.0),
