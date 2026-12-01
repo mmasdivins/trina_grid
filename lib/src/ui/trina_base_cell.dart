@@ -677,32 +677,28 @@ class _CellContainerState extends TrinaStateWithChange<_CellContainer> {
   @override
   Widget build(BuildContext context) {
 
-    Widget child = Padding(
+    // _CellContent ja aplica el cellPadding: el triangle del hint ha d'anar
+    // per fora perquè quedi enganxat a la cantonada superior dreta.
+    Widget child = _CellContent(
       padding: widget.cellPadding,
+      activatedBorder: _activatedBorder,
+      endInset: _activatedBorderEndInset,
       child: widget.child,
     );
 
     if (widget.column.showHint?.call(widget.row.cells) ?? false) {
       child = HintTriangleCell(
-          hintValue: widget.column.hintValue?.call(widget.row.cells),//widget.cell.hintValue,
-          hintColor: widget.column.hintColor?.call(widget.row.cells),
-          width: widget.column.width,
-          height: widget.stateManager.rowHeight,
-          child: child
+        hintValue: widget.column.hintValue?.call(widget.row.cells),
+        hintColor: widget.column.hintColor?.call(widget.row.cells),
+        width: widget.column.width,
+        height: widget.stateManager.rowHeight,
+        child: child,
       );
     }
 
     return DecoratedBox(
       decoration: _decoration,
-// <<<<<<< HEAD
-//       child: child,
-// =======
-      child: _CellContent(
-        padding: widget.cellPadding,
-        activatedBorder: _activatedBorder,
-        endInset: _activatedBorderEndInset,
-        child: child,
-      ),
+      child: child,
     );
   }
 }
