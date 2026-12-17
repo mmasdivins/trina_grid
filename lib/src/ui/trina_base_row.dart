@@ -252,6 +252,9 @@ class _RowContainerWidgetState extends TrinaStateWithChange<_RowContainerWidget>
 
   BoxDecoration _decoration = const BoxDecoration();
 
+  /// Fila pendent d'esborrar a la cua de guardat: es dibuixa ratllada
+  bool _pendingDelete = false;
+
   Color get _oddRowColor => stateManager.configuration.style.oddRowColor == null
       ? stateManager.configuration.style.rowColor
       : stateManager.configuration.style.oddRowColor!;
@@ -278,6 +281,7 @@ class _RowContainerWidgetState extends TrinaStateWithChange<_RowContainerWidget>
   @override
   void updateState(TrinaNotifierEvent event) {
     _decoration = update<BoxDecoration>(_decoration, _getBoxDecoration());
+    _pendingDelete = update<bool>(_pendingDelete, widget.row.isSyncPendingDelete);
 
     setKeepAlive(
       stateManager.isSelecting && stateManager.currentRowIdx == widget.rowIdx,
@@ -384,12 +388,45 @@ class _RowContainerWidgetState extends TrinaStateWithChange<_RowContainerWidget>
   Widget build(BuildContext context) {
     super.build(context);
 
-    return _AnimatedOrNormalContainer(
+    final container = _AnimatedOrNormalContainer(
       enable: widget.enableRowColorAnimation,
       decoration: _decoration,
       child: widget.child,
     );
+
+    if (!_pendingDelete) {
+      return container;
+    }
+
+    // Pendent d'esborrar: atenuada i amb una línia que la travessa
+    return CustomPaint(
+      foregroundPainter: _StrikeThroughPainter(
+        color: stateManager.configuration.style.cellTextStyle.color ??
+            Colors.grey,
+      ),
+      child: Opacity(opacity: 0.5, child: container),
+    );
   }
+}
+
+/// Línia horitzontal pel mig de la fila
+class _StrikeThroughPainter extends CustomPainter {
+  final Color color;
+
+  const _StrikeThroughPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    final y = size.height / 2;
+    canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+  }
+
+  @override
+  bool shouldRepaint(_StrikeThroughPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _AnimatedOrNormalContainer extends StatelessWidget {

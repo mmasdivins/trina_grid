@@ -185,10 +185,17 @@ class TrinaRow<T> {
   /// Operació pendent o en curs de la fila a la cua de guardat.
   TrinaRowSyncOperation? get syncOperation => _syncOperation;
 
-  /// La fila és a la cua de guardat (pendent o enviant-se): no es pot editar.
+  /// La fila no es pot editar: s'està enviant al servidor o està pendent
+  /// d'esborrar. Una fila pendent d'inserir o d'actualitzar sí que es pot
+  /// editar: el canvi s'afegeix a l'operació que ja hi ha a la cua.
   bool get isSyncLocked =>
-      _syncState == TrinaRowSyncState.pending ||
-      _syncState == TrinaRowSyncState.sending;
+      _syncState == TrinaRowSyncState.sending || isSyncPendingDelete;
+
+  /// La fila està a la cua de guardat esperant que s'esborri. Es dibuixa
+  /// ratllada fins que el servidor confirma l'esborrat.
+  bool get isSyncPendingDelete =>
+      _syncState == TrinaRowSyncState.pending &&
+      _syncOperation == TrinaRowSyncOperation.delete;
 
   void setParent(TrinaRow? row) {
     _parent = row;
@@ -407,7 +414,8 @@ enum TrinaRowSyncState {
   /// Sincronitzada (o sense canvis encuats).
   none,
 
-  /// A la cua, esperant torn. No es pot editar.
+  /// A la cua, esperant torn. Es pot editar, excepte si està pendent
+  /// d'esborrar.
   pending,
 
   /// S'està enviant al servidor. No es pot editar.
